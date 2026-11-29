@@ -1,4 +1,4 @@
-# 🛡️ homelab-network-defense
+🛡️ homelab-network-defense
  
 Laboratório de SOC (Detecção e Resposta) em ambiente isolado e segmentado, usado para simular ataques, coletar telemetria e validar a capacidade de detecção e resposta a incidentes.
  
@@ -14,12 +14,8 @@ Laboratório de SOC (Detecção e Resposta) em ambiente isolado e segmentado, us
  
 - [Objetivo](#-objetivo)
 - [Arquitetura do laboratório](#-arquitetura-do-laboratório)
-- [Ferramentas](#-ferramentas)
-- [Módulos](#-módulos)
-- [Estrutura do repositório](#-estrutura-do-repositório)
 - [Como reproduzir](#-como-reproduzir)
 - [Mapeamento MITRE ATT&CK](#-mapeamento-mitre-attck)
-- [Status do projeto](#-status-do-projeto)
 - [Aviso ético](#-aviso-ético)
 ---
  
@@ -31,94 +27,33 @@ Construir um ambiente que reproduza o fluxo de trabalho de um SOC: **coletar →
  
 ## 🏗️ Arquitetura do laboratório
  
-> Exemplo de segmentação. Ajuste VLANs e faixas de IP para o seu ambiente e coloque o diagrama final em `docs/diagrams/`.
  
 ```
-                    Internet / Host
-                          │
-                    ┌─────▼─────┐
-                    │  pfSense  │  Firewall + ACLs (default deny)
-                    └─────┬─────┘
-      ┌──────────┬────────┼─────────┬──────────────┐
-      │          │        │         │              │
-  VLAN 10    VLAN 20   VLAN 30   VLAN 40        VLAN 50
-  Gerência    DMZ      Corporativa Atacante     Ferramentas SOC
-  (admin)   (web/WAF)  (AD + WS)   (Kali)    (Wazuh/TheHive/MISP)
+VMware                   INTERNET / WAN
+                               |
+                         ┌─────▼─────┐
+                         │  pfSense  │
+                         │ Firewall  │      
+                         └─────┬─────┘          ┌------Wireshark/Tshark 
+                               |                |
+                               |                |
+                              LAN               |
+                               |                |
+                               |                |              
+       ┌───────────────────────┼─────────────────────────┐
+       │                       │                         │
+   VLAN 10                  VLAN 20                   VLAN 30
+   Atacante                   Alvo              Servidor linux/windows 
+       |                       |                         |
+       |                       |                         |  
+  KALI LINUX           Maquina vulnerável               SIEM 
 ```
  
 | VLAN | Função | Exemplo de faixa | Conteúdo |
 |---|---|---|---|
-| 10 | Gerência | 10.10.10.0/24 | Acesso administrativo |
-| 20 | DMZ | 10.10.20.0/24 | Servidor web, WAF |
-| 30 | Corporativa | 10.10.30.0/24 | Domain Controller, estações Windows |
-| 40 | Atacante | 10.10.40.0/24 | Kali Linux (simulação ofensiva) |
-| 50 | SOC | 10.10.50.0/24 | Wazuh, TheHive, MISP, Velociraptor |
- 
----
- 
-## 🧰 Ferramentas
- 
-| Camada | Ferramenta | Função |
-|---|---|---|
-| Infraestrutura | **VMware** | Virtualização, VLANs, DMZ e segmentação |
-| Perímetro | **pfSense** | Firewall, ACLs e controle de tráfego |
-| Rede | **Suricata** | IDS/IPS e detecção de ameaças |
-| SIEM | **Wazuh** | Coleta de logs, correlação e monitoramento |
-| SIEM (mercado) | **Splunk Free / Microsoft Sentinel** | Consultas (SPL/KQL), dashboards e alertas |
-| Endpoint | **Sysmon** | Telemetria detalhada de endpoints Windows |
-| EDR | **Wazuh Active Response / Defender for Endpoint (trial)** | Detecção e resposta em endpoints |
-| Threat Intel / IR | **MISP + TheHive** | IOCs e gestão de incidentes |
-| DFIR | **Velociraptor** | Coleta forense e threat hunting |
-| Tráfego | **Wireshark / tcpdump** | Análise de pacotes |
-| Detecção | **Sigma** | Regras de detecção versionadas |
-| Validação | **Purple Team** | Ataque simulado + melhoria da defesa |
- 
----
- 
-## 🧩 Módulos
- 
-### 🏢 1. Active Directory e Windows corporativo
-- Domain Controller, estações ingressadas no domínio, usuários, grupos e GPOs.
-- **Ataques simulados:** password spraying, Kerberoasting, pass-the-hash e enumeração com BloodHound.
-- **Detecção:** eventos Windows (4624, 4625, 4768, 4769, 4672), Sysmon e regras Sigma/Wazuh/Splunk.
-- **Entrega:** um relatório de incidente por ataque.
-### 📧 2. Análise de phishing
-- Análise de cabeçalhos (SPF, DKIM, DMARC), URLs e anexos em sandbox.
-- Extração de IOCs, caso no TheHive e compartilhamento no MISP.
-- Playbook: triagem, contenção, erradicação e comunicação ao usuário.
-### 🔎 3. Threat hunting e DFIR
-- Hunts com Velociraptor a partir de hipóteses baseadas em ATT&CK.
-- Coleta forense de artefatos (processos, persistência, logs).
-### 🗺️ 4. Cobertura MITRE ATT&CK
-- Cada detecção mapeada para táticas e técnicas.
-- Matriz no ATT&CK Navigator mostrando cobertura e lacunas.
----
- 
-## 📂 Estrutura do repositório
- 
-```
-homelab-network-defense/
-├── docs/
-│   ├── diagrams/            # Diagramas de rede e fluxo de logs
-│   └── architecture.md
-├── configs/
-│   ├── pfsense/             # Regras, VLANs, ACLs (sem credenciais)
-│   ├── suricata/
-│   ├── wazuh/
-│   └── sysmon/
-├── detections/
-│   ├── sigma/
-│   ├── wazuh-rules/
-│   └── splunk/
-├── ad-lab/                  # Construção do domínio e GPOs
-├── attack-simulations/      # Cada ataque: passos, logs, detecção
-├── phishing-analysis/
-├── incident-reports/        # Relatórios no formato padrão
-├── mitre/                   # Navigator layer (.json)
-└── evidence/                # Prints e capturas (sem dados sensíveis)
-```
- 
----
+| 10 | Atacante | 10.10.10.0/24 | Acesso administrativo |
+| 20 | Alvo | 10.10.20.0/24 | Servidor web, WAF |
+| 30 | Servidor | 10.10.30.0/24 | Domain Controller, estações Windows |
  
 ## ⚙️ Como reproduzir
  
@@ -139,26 +74,6 @@ homelab-network-defense/
 | Kerberoasting | T1558.003 | Evento 4769 | `detections/sigma/...` |
 | Pass-the-hash | T1550.002 | Eventos 4624 / Sysmon | `detections/sigma/...` |
 | Enumeração de domínio | T1087.002 | Sysmon / Suricata | `detections/sigma/...` |
- 
-*(preencha os caminhos conforme publicar as regras)*
- 
----
- 
-## 📊 Status do projeto
- 
-- [X] Segmentação de rede e firewall (pfSense)
-- [ ] Suricata em modo IDS
-- [ ] Wazuh com agentes e Sysmon
-- [ ] Domínio AD e GPOs
-- [ ] Ataques simulados com detecção (AD)
-- [ ] Análise de phishing documentada
-- [ ] TheHive + MISP integrados
-- [ ] Velociraptor e hunts
-- [ ] Splunk/Sentinel configurado
-- [ ] Matriz ATT&CK Navigator
-*Marque apenas o que já está concluído e documentado.*
- 
----
  
 ## ⚠️ Aviso ético
  
