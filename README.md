@@ -8,17 +8,6 @@ Laboratório de SOC (Detecção e Resposta) em ambiente isolado e segmentado, us
 ![pfSense](https://img.shields.io/badge/Firewall-pfSense-212121)
 ![MITRE](https://img.shields.io/badge/MITRE-ATT%26CK-red)
  
----
- 
-## 📑 Índice
- 
-- [Objetivo](#-objetivo)
-- [Arquitetura do laboratório](#-arquitetura-do-laboratório)
-- [Como reproduzir](#-como-reproduzir)
-- [Mapeamento MITRE ATT&CK](#-mapeamento-mitre-attck)
-- [Aviso ético](#-aviso-ético)
----
- 
 ## 🎯 Objetivo
  
 Construir um ambiente que reproduza o fluxo de trabalho de um SOC: **coletar → detectar → investigar → responder → documentar**. Cada ataque simulado gera telemetria, uma regra de detecção e um relatório de incidente.
