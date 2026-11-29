@@ -146,7 +146,7 @@ homelab-network-defense/
  
 ## 📊 Status do projeto
  
-- [ ] Segmentação de rede e firewall (pfSense)
+- [X] Segmentação de rede e firewall (pfSense)
 - [ ] Suricata em modo IDS
 - [ ] Wazuh com agentes e Sysmon
 - [ ] Domínio AD e GPOs
