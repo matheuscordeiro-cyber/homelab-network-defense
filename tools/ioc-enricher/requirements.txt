@@ -1,0 +1,25 @@
+# IOC Enricher Dependencies
+# Core
+click>=8.1.0
+pyyaml>=6.0
+rich>=13.0.0
+httpx>=0.25.0
+tenacity>=8.2.0
+
+# Rate limiting
+asyncio-throttle>=1.0.0
+
+# Data validation
+pydantic>=2.0.0
+
+# Development
+pytest>=7.0.0
+pytest-cov>=4.0.0
+pytest-asyncio>=0.21.0
+pytest-mock>=3.10.0
+ruff>=0.1.0
+
+# Type checking
+mypy>=1.0.0
+types-click>=8.1.0
+types-PyYAML>=6.0.0

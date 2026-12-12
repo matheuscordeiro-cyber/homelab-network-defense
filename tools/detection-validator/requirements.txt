@@ -1,0 +1,25 @@
+# Detection Validator Dependencies
+# Core
+click>=8.1.0
+pyyaml>=6.0
+rich>=13.0.0
+
+# Sigma validation (optional - requires sigma-cli installed separately)
+# pip install sigmatools
+# Or: pip install pysigma
+
+# Wazuh validation (optional)
+# Requires wazuh-manager installed for wazuh-logtest
+
+# Suricata validation (optional)
+# Requires suricata installed for suricata -T
+
+# Development
+pytest>=7.0.0
+pytest-cov>=4.0.0
+ruff>=0.1.0
+
+# Type checking
+mypy>=1.0.0
+types-click>=8.1.0
+types-PyYAML>=6.0.0
